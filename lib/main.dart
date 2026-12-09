@@ -14,126 +14,309 @@ class BdMyPayApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'BD MY PAY',
       theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF087A45),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF087B48),
+        ),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF5F8F4),
       ),
       home: const HomePage(),
     );
   }
 }
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String country = 'Bangladesh';
+  String currency = 'BDT';
+
+  final List<String> transactions = [];
+
+  void showTransfer() {
+    final nameController = TextEditingController();
+    final amountController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Transfer'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Country: $country ($currency)'),
+            const SizedBox(height: 15),
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(
+                labelText: 'Receiver Name',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: amountController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: 'Amount ($currency)',
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'DEMO ONLY - No real money will be sent.',
+              style: TextStyle(color: Colors.red, fontSize: 12),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final name = nameController.text.trim();
+              final amount = amountController.text.trim();
+
+              if (name.isEmpty ||
+                  amount.isEmpty ||
+                  double.tryParse(amount) == null ||
+                  double.parse(amount) <= 0) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Enter a valid name and amount'),
+                  ),
+                );
+                return;
+              }
+
+              setState(() {
+                transactions.insert(
+                  0,
+                  'Demo transfer: $amount $currency to $name',
+                );
+              });
+
+              Navigator.pop(dialogContext);
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Demo transfer recorded successfully'),
+                ),
+              );
+            },
+            child: const Text('Continue'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void showWallet() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('My Wallet'),
+        content: Text(
+          'Demo Balance: 0.00 $currency\n\n'
+          'This wallet does not hold real money.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void showHistory() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => HistoryPage(
+          transactions: transactions,
+        ),
+      ),
+    );
+  }
+
+  Widget serviceButton(
+    String title,
+    IconData icon,
+    VoidCallback action,
+  ) {
+    return Card(
+      elevation: 2,
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: const Color(0xFFE4F3EA),
+          child: Icon(icon, color: const Color(0xFF087B48)),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        onTap: action,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF3F7F4),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF087A45),
+        backgroundColor: const Color(0xFF087B48),
         foregroundColor: Colors.white,
         title: const Text(
           'BD MY PAY',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: Icon(Icons.notifications_none),
-          ),
-        ],
+        centerTitle: true,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const Center(
+              child: Text(
+                'One Wallet • Two Countries',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF087B48),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF087A45), Color(0xFF12A66A)],
+                  colors: [
+                    Color(0xFF087B48),
+                    Color(0xFF0DAD68),
+                  ],
                 ),
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(18),
               ),
               child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'One Wallet • Two Countries',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                  SizedBox(height: 18),
                   Text(
                     'Demo Wallet Balance',
                     style: TextStyle(color: Colors.white),
                   ),
-                  SizedBox(height: 8),
+                  SizedBox(height: 10),
                   Text(
                     '৳ 0.00',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 34,
+                      fontSize: 32,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 8),
+                  SizedBox(height: 10),
                   Text(
-                    'DEMO ONLY • NO REAL MONEY',
-                    style: TextStyle(color: Colors.white70, fontSize: 11),
+                    'DEMO ONLY - NO REAL MONEY',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+
+            const SizedBox(height: 25),
             const Text(
               'Choose Your Country',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: countryCard('🇧🇩', 'Bangladesh', 'BDT'),
+            const SizedBox(height: 10),
+
+            DropdownButtonFormField<String>(
+              value: country,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                filled: true,
+                fillColor: Colors.white,
+              ),
+              items: const [
+                DropdownMenuItem(
+                  value: 'Bangladesh',
+                  child: Text('Bangladesh - BDT'),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: countryCard('🇲🇾', 'Malaysia', 'MYR'),
+                DropdownMenuItem(
+                  value: 'Malaysia',
+                  child: Text('Malaysia - MYR'),
                 ),
               ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() {
+                    country = value;
+                    currency = value == 'Bangladesh' ? 'BDT' : 'MYR';
+                  });
+                }
+              },
             ),
-            const SizedBox(height: 26),
+
+            const SizedBox(height: 25),
             const Text(
               'Wallet Services',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 14),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.35,
-              children: const [
-                ServiceCard(Icons.account_balance_wallet, 'My Wallet'),
-                ServiceCard(Icons.swap_horiz, 'Transfer Demo'),
-                ServiceCard(Icons.receipt_long, 'Transaction History'),
-                ServiceCard(Icons.support_agent, 'Customer Support'),
-              ],
-            ),
-            const SizedBox(height: 22),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF4D6),
-                borderRadius: BorderRadius.circular(14),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
               ),
-              child: const Text(
-                'Notice: This is a demonstration app. Real deposits, '
-                'remittance and withdrawals are not available.',
-                style: TextStyle(fontSize: 13),
+            ),
+            const SizedBox(height: 10),
+
+            serviceButton(
+              'My Wallet',
+              Icons.account_balance_wallet,
+              showWallet,
+            ),
+            serviceButton(
+              'Transfer',
+              Icons.send,
+              showTransfer,
+            ),
+            serviceButton(
+              'Transaction History',
+              Icons.history,
+              showHistory,
+            ),
+            serviceButton(
+              'Customer Support',
+              Icons.support_agent,
+              () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Customer Support will be available soon.'),
+                  ),
+                );
+              },
+            ),
+
+            const SizedBox(height: 20),
+            const Center(
+              child: Text(
+                'BD MY PAY • Bangladesh & Malaysia',
+                style: TextStyle(color: Colors.grey),
               ),
             ),
           ],
@@ -141,53 +324,40 @@ class HomePage extends StatelessWidget {
       ),
     );
   }
-
-  Widget countryCard(String flag, String country, String currency) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFDCE9DF)),
-      ),
-      child: Column(
-        children: [
-          Text(flag, style: const TextStyle(fontSize: 34)),
-          const SizedBox(height: 8),
-          Text(country, style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text(currency, style: const TextStyle(color: Colors.grey)),
-        ],
-      ),
-    );
-  }
 }
 
-class ServiceCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
+class HistoryPage extends StatelessWidget {
+  final List<String> transactions;
 
-  const ServiceCard(this.icon, this.title, {super.key});
+  const HistoryPage({
+    super.key,
+    required this.transactions,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE0EAE2)),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Transaction History'),
+        backgroundColor: const Color(0xFF087B48),
+        foregroundColor: Colors.white,
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 30, color: const Color(0xFF087A45)),
-          const SizedBox(height: 10),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-        ],
-      ),
+      body: transactions.isEmpty
+          ? const Center(
+              child: Text('No transactions yet'),
+            )
+          : ListView.builder(
+              itemCount: transactions.length,
+              itemBuilder: (context, index) {
+                return ListTile(
+                  leading: const Icon(
+                    Icons.receipt_long,
+                    color: Color(0xFF087B48),
+                  ),
+                  title: Text(transactions[index]),
+                );
+              },
+            ),
     );
   }
 }
