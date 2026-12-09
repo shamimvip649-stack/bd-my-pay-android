@@ -361,4 +361,3 @@ class HistoryPage extends StatelessWidget {
     );
   }
 }
-).
