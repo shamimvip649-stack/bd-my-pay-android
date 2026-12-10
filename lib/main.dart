@@ -5,6 +5,9 @@ void main() {
   runApp(const BdMyPayApp());
 }
 
+const green = Color(0xFF087B48);
+const gold = Color(0xFFD6AD45);
+
 class BdMyPayApp extends StatelessWidget {
   const BdMyPayApp({super.key});
 
@@ -14,18 +17,237 @@ class BdMyPayApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'BD MY PAY',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF087B48),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: green),
         useMaterial3: true,
       ),
-      home: const HomePage(),
+      home: const LoginPage(),
+    );
+  }
+}
+
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final email = TextEditingController();
+  final phone = TextEditingController();
+  final otp = TextEditingController();
+  final pin = TextEditingController();
+  final confirmPin = TextEditingController();
+
+  int step = 0;
+  String country = 'Bangladesh';
+
+  void next() {
+    if (step == 0) {
+      if (!email.text.contains('@') || phone.text.length < 8) {
+        message('সঠিক Gmail ও মোবাইল নম্বর লিখুন');
+        return;
+      }
+      setState(() => step = 1);
+    } else if (step == 1) {
+      if (otp.text != '123456') {
+        message('Demo OTP সঠিক নয়');
+        return;
+      }
+      setState(() => step = 2);
+    } else {
+      if (pin.text.length != 6 ||
+          pin.text != confirmPin.text) {
+        message('৬ সংখ্যার একই PIN দুইবার লিখুন');
+        return;
+      }
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => HomePage(
+            email: email.text,
+            phone: phone.text,
+            securityPin: pin.text,
+          ),
+        ),
+      );
+    }
+  }
+
+  void message(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(text)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final titles = [
+      'Create Account / Sign In',
+      'OTP Verification',
+      'Create Security PIN'
+    ];
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF3F7F4),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              children: [
+                const Icon(Icons.account_balance_wallet,
+                    size: 82, color: green),
+                const SizedBox(height: 10),
+                const Text('BD MY PAY',
+                    style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                        color: green)),
+                const Text('One Wallet • Two Countries'),
+                const SizedBox(height: 25),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      children: [
+                        Text(titles[step],
+                            style: const TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 20),
+                        if (step == 0) ...[
+                          TextField(
+                            controller: email,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: const InputDecoration(
+                              labelText: 'Gmail Address',
+                              prefixIcon: Icon(Icons.email),
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          TextField(
+                            controller: phone,
+                            keyboardType: TextInputType.phone,
+                            decoration: const InputDecoration(
+                              labelText: 'Mobile Number (+country code)',
+                              prefixIcon: Icon(Icons.phone_android),
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          DropdownButtonFormField<String>(
+                            value: country,
+                            decoration: const InputDecoration(
+                              labelText: 'Country',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'Bangladesh',
+                                child: Text('Bangladesh'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'Malaysia',
+                                child: Text('Malaysia'),
+                              ),
+                            ],
+                            onChanged: (v) =>
+                                setState(() => country = v!),
+                          ),
+                        ],
+                        if (step == 1) ...[
+                          const Text(
+                            'Demo OTP: 123456\n'
+                            'Real SMS and Gmail OTP will be connected later.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 15),
+                          TextField(
+                            controller: otp,
+                            keyboardType: TextInputType.number,
+                            maxLength: 6,
+                            decoration: const InputDecoration(
+                              labelText: 'Enter OTP',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                        ],
+                        if (step == 2) ...[
+                          const Text(
+                            'Create a private 6-digit Security PIN.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 15),
+                          TextField(
+                            controller: pin,
+                            obscureText: true,
+                            keyboardType: TextInputType.number,
+                            maxLength: 6,
+                            decoration: const InputDecoration(
+                              labelText: 'Create PIN',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          TextField(
+                            controller: confirmPin,
+                            obscureText: true,
+                            keyboardType: TextInputType.number,
+                            maxLength: 6,
+                            decoration: const InputDecoration(
+                              labelText: 'Confirm PIN',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: green,
+                              foregroundColor: Colors.white,
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 15),
+                            ),
+                            onPressed: next,
+                            child: Text(
+                              step == 2 ? 'Complete Demo Sign In' : 'Continue',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'DEMO VERSION — NOT FOR REAL MONEY OR IDENTITY VERIFICATION',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              color: Colors.red, fontSize: 10),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final String email;
+  final String phone;
+  final String securityPin;
+
+  const HomePage({
+    super.key,
+    required this.email,
+    required this.phone,
+    required this.securityPin,
+  });
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -33,136 +255,117 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   String country = 'Bangladesh';
-  String currency = 'BDT';
+  final List<String> history = [];
 
-  final List<String> transactions = [];
+  String get currency => country == 'Bangladesh' ? 'BDT ৳' : 'MYR RM';
 
-  void showTransfer() {
-    final nameController = TextEditingController();
-    final amountController = TextEditingController();
+  void showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(text)),
+    );
+  }
 
-    showDialog(
+  Future<bool> checkPin() async {
+    final controller = TextEditingController();
+    final result = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Transfer'),
+      builder: (ctx) => AlertDialog(
+        title: const Text('Security PIN'),
+        content: TextField(
+          controller: controller,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          maxLength: 6,
+          decoration: const InputDecoration(
+            labelText: 'Enter 6-digit PIN',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(
+              ctx,
+              controller.text == widget.securityPin,
+            ),
+            child: const Text('Verify PIN'),
+          ),
+        ],
+      ),
+    );
+    if (result != true) showMessage('PIN verification failed');
+    return result == true;
+  }
+
+  Future<void> request(String title) async {
+    if (!await checkPin()) return;
+
+    final amount = TextEditingController();
+    final reference = TextEditingController();
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Country: $country ($currency)'),
-            const SizedBox(height: 15),
             TextField(
-              controller: nameController,
-              decoration: const InputDecoration(
-                labelText: 'Receiver Name',
-                border: OutlineInputBorder(),
+              controller: amount,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: 'Amount ($currency)',
               ),
             ),
             const SizedBox(height: 12),
             TextField(
-              controller: amountController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: 'Amount ($currency)',
-                border: const OutlineInputBorder(),
+              controller: reference,
+              decoration: const InputDecoration(
+                labelText: 'Transaction ID / Reference (if any)',
               ),
             ),
             const SizedBox(height: 12),
             const Text(
-              'DEMO ONLY - No real money will be sent.',
+              'Demo request only. No real money will be moved.',
               style: TextStyle(color: Colors.red, fontSize: 12),
             ),
           ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
+            onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
-              final name = nameController.text.trim();
-              final amount = amountController.text.trim();
-
-              if (name.isEmpty ||
-                  amount.isEmpty ||
-                  double.tryParse(amount) == null ||
-                  double.parse(amount) <= 0) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Enter a valid name and amount'),
-                  ),
-                );
-                return;
-              }
-
-              setState(() {
-                transactions.insert(
-                  0,
-                  'Demo transfer: $amount $currency to $name',
-                );
-              });
-
-              Navigator.pop(dialogContext);
-
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Demo transfer recorded successfully'),
-                ),
-              );
-            },
-            child: const Text('Continue'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Submit Demo Request'),
           ),
         ],
       ),
     );
+
+    if (ok == true && amount.text.trim().isNotEmpty) {
+      setState(() {
+        history.insert(
+          0,
+          '$title: ${amount.text} $currency — Pending Demo',
+        );
+      });
+      showMessage('Demo request saved on this screen only');
+    }
   }
 
-  void showWallet() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('My Wallet'),
-        content: Text(
-          'Demo Balance: 0.00 $currency\n\n'
-          'This wallet does not hold real money.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void showHistory() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => HistoryPage(
-          transactions: transactions,
-        ),
-      ),
-    );
-  }
-
-  Widget serviceButton(
-    String title,
-    IconData icon,
-    VoidCallback action,
-  ) {
+  Widget service(String title, IconData icon, VoidCallback action) {
     return Card(
-      elevation: 2,
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: const Color(0xFFE4F3EA),
-          child: Icon(icon, color: const Color(0xFF087B48)),
+          child: Icon(icon, color: green),
         ),
-        title: Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: Text(title,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
         onTap: action,
       ),
@@ -174,190 +377,134 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF3F7F4),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF087B48),
+        backgroundColor: green,
         foregroundColor: Colors.white,
-        title: const Text(
-          'BD MY PAY',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
+        title: const Text('BD MY PAY'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginPage()),
+              );
+            },
+          ),
+        ],
       ),
-      body: SingleChildScrollView(
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Center(
-              child: Text(
-                'One Wallet • Two Countries',
+        children: [
+          const Center(
+            child: Text('One Wallet • Two Countries',
                 style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF087B48),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF087B48),
-                    Color(0xFF0DAD68),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Column(
+                    color: green,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold)),
+          ),
+          const SizedBox(height: 15),
+          Card(
+            color: green,
+            child: const Padding(
+              padding: EdgeInsets.all(22),
+              child: Column(
                 children: [
-                  Text(
-                    'Demo Wallet Balance',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                  SizedBox(height: 10),
-                  Text(
-                    '৳ 0.00',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  Text(
-                    'DEMO ONLY - NO REAL MONEY',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                    ),
-                  ),
+                  Text('Demo Wallet Balance',
+                      style: TextStyle(color: Colors.white)),
+                  SizedBox(height: 8),
+                  Text('0.00',
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 34,
+                          fontWeight: FontWeight.bold)),
+                  Text('DEMO ONLY — NO REAL MONEY',
+                      style: TextStyle(color: Colors.white)),
                 ],
               ),
             ),
-
-            const SizedBox(height: 25),
-            const Text(
-              'Choose Your Country',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+          ),
+          const SizedBox(height: 15),
+          DropdownButtonFormField<String>(
+            value: country,
+            decoration: const InputDecoration(
+              labelText: 'Choose Country',
+              border: OutlineInputBorder(),
+              filled: true,
+              fillColor: Colors.white,
             ),
-            const SizedBox(height: 10),
-
-            DropdownButtonFormField<String>(
-              value: country,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                filled: true,
-                fillColor: Colors.white,
+            items: const [
+              DropdownMenuItem(
+                  value: 'Bangladesh', child: Text('Bangladesh — BDT ৳')),
+              DropdownMenuItem(
+                  value: 'Malaysia', child: Text('Malaysia — MYR RM')),
+            ],
+            onChanged: (v) => setState(() => country = v!),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.currency_exchange, color: green),
+              title: const Text('Exchange Rate'),
+              subtitle: const Text(
+                'Live rate provider not connected yet.',
               ),
-              items: const [
-                DropdownMenuItem(
-                  value: 'Bangladesh',
-                  child: Text('Bangladesh - BDT'),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () => showMessage('Exchange rate API will be connected'),
+            ),
+          ),
+          service('Add Money / Deposit Request',
+              Icons.add_card, () => request('Deposit Request')),
+          service('Transfer Money',
+              Icons.send, () => request('Demo Transfer')),
+          service('Bangladesh Mobile Top-Up',
+              Icons.phone_android, () => request('Mobile Top-Up Demo')),
+          service('Transaction History', Icons.history, () {
+            showDialog(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: const Text('Transaction History'),
+                content: SizedBox(
+                  width: double.maxFinite,
+                  child: history.isEmpty
+                      ? const Text('No demo requests yet')
+                      : ListView(
+                          shrinkWrap: true,
+                          children: history.map((e) => ListTile(
+                            title: Text(e),
+                          )).toList(),
+                        ),
                 ),
-                DropdownMenuItem(
-                  value: 'Malaysia',
-                  child: Text('Malaysia - MYR'),
-                ),
-              ],
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() {
-                    country = value;
-                    currency = value == 'Bangladesh' ? 'BDT' : 'MYR';
-                  });
-                }
-              },
-            ),
-
-            const SizedBox(height: 25),
-            const Text(
-              'Wallet Services',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            serviceButton(
-              'My Wallet',
-              Icons.account_balance_wallet,
-              showWallet,
-            ),
-            serviceButton(
-              'Transfer',
-              Icons.send,
-              showTransfer,
-            ),
-            serviceButton(
-              'Transaction History',
-              Icons.history,
-              showHistory,
-            ),
-            serviceButton(
-              'Customer Support',
-              Icons.support_agent,
-              () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Customer Support will be available soon.'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const Text('Close'),
                   ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 20),
-            const Center(
-              child: Text(
-                'BD MY PAY • Bangladesh & Malaysia',
-                style: TextStyle(color: Colors.grey),
+                ],
               ),
+            );
+          }),
+          service('NID / Passport Verification Request',
+              Icons.verified_user, () {
+            showMessage(
+              'Verification provider is not connected. Do not upload real ID yet.',
+            );
+          }),
+          service('AI Live Chat Support', Icons.chat, () {
+            showMessage('AI service will be connected through secure backend.');
+          }),
+          service('Customer Help: +601169512535',
+              Icons.support_agent, () {
+            showMessage('Help Number: +601169512535');
+          }),
+          const SizedBox(height: 18),
+          const Center(
+            child: Text(
+              'BD MY PAY • Demo Prototype',
+              style: TextStyle(color: Colors.grey),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class HistoryPage extends StatelessWidget {
-  final List<String> transactions;
-
-  const HistoryPage({
-    super.key,
-    required this.transactions,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Transaction History'),
-        backgroundColor: const Color(0xFF087B48),
-        foregroundColor: Colors.white,
-      ),
-      body: transactions.isEmpty
-          ? const Center(
-              child: Text('No transactions yet'),
-            )
-          : ListView.builder(
-              itemCount: transactions.length,
-              itemBuilder: (context, index) {
-                return ListTile(
-                  leading: const Icon(
-                    Icons.receipt_long,
-                    color: Color(0xFF087B48),
-                  ),
-                  title: Text(transactions[index]),
-                );
-              },
-            ),
     );
   }
 }
